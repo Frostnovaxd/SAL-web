@@ -2,7 +2,12 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { fetchEntries, fetchStats, searchEntries, SalApiError } from '../api/salClient';
 import { ErrorBanner } from '../components/ErrorBanner';
-import { NodeTypeBadge, RelationshipPill, VerifiedBadge } from '../components/Pills';
+import {
+  BacklinkBadge,
+  IndexedBadge,
+  NodeTypeBadge,
+  RelationshipPill,
+} from '../components/Pills';
 import { StatusStrip } from '../components/StatusStrip';
 import type { EntrySummary, StatsResponse } from '../types/sal';
 import styles from './ExplorerPage.module.css';
@@ -250,8 +255,8 @@ export function ExplorerPage() {
                   onChange={(e) => updateParams({ verified: e.target.value || null, page: null })}
                 >
                   <option value="">Any status</option>
-                  <option value="true">Verified only</option>
-                  <option value="false">Unverified only</option>
+                  <option value="true">Backlinked</option>
+                  <option value="false">SAL badge unused</option>
                 </select>
               </div>
 
@@ -338,16 +343,14 @@ export function ExplorerPage() {
                 <div className={styles.cardTop}>
                   <div className={styles.cardTitleGroup}>
                     <Link to={`/entry/${entry.leaf_index}`} className={styles.projectLink}>
-                      {entry.project_name}
-                    </Link>
-                    <Link
-                      to={`/entry/${entry.leaf_index}`}
-                      className={`${styles.leafTag} mono`}
-                      title={`Transparency log leaf index ${entry.leaf_index}`}
-                    >
-                      #{entry.leaf_index}
+                      <span className={`${styles.leafPrefix} mono`}>#{entry.leaf_index}</span>
+                      <span className={styles.titleDash} aria-hidden="true">
+                        —
+                      </span>
+                      <span>{entry.project_name}</span>
                     </Link>
                     {entry.version && <span className={`${styles.versionTag} mono`}>v{entry.version}</span>}
+                    {entry.license && <span className={`${styles.versionTag} mono`}>{entry.license}</span>}
                   </div>
 
                   {isSemanticMode && typeof entry.similarity_score === 'number' && (
@@ -367,12 +370,14 @@ export function ExplorerPage() {
                 <div className={styles.cardMeta}>
                   <div className={styles.pills}>
                     <NodeTypeBadge nodeType={entry.node_type} />
+                    <IndexedBadge indexed={Boolean(entry.relationship)} />
                     <RelationshipPill
                       relationship={entry.relationship}
+                      nodeType={entry.node_type}
                       highlighted={isSemanticMode}
                     />
                     <span className={`${styles.domainPill} mono`}>{entry.domain_profile}</span>
-                    <VerifiedBadge verified={entry.verified} />
+                    <BacklinkBadge backlinked={entry.verified} />
                   </div>
 
                   <div className={`${styles.childrenMeta} mono`}>

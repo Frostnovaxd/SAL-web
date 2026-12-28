@@ -5,6 +5,6 @@
   "api_url": "https://sal-api.arflabs.dev",
   "log_url": "https://sal-log.arflabs.dev",
   "mcp_url": "https://sal-mcp.arflabs.dev/mcp",
-  "log_vkey": "<replace-with-sal-log-public-key>",
+  "log_vkey": "sal.arflabs.dev/log/v1+2eb5aa01+AS+fV4pnjAewedE93DAfyM/GyixwVgnppkv64i9eN8c+",
   "gateway_url": null
 }

@@ -1,6 +1,7 @@
 export type NodeType = 'root' | 'branch' | 'leaf' | (string & {});
 
 export type RelationshipType =
+  | 'root'
   | 'independent'
   | 'extends'
   | 'reimplements'
@@ -16,8 +17,10 @@ export interface StatsResponse {
   branches: number;
   leaves: number;
   verified_backlinks: number;
+  pending_verdicts?: number;
   last_indexed_leaf: number;
   log_tree_size: number;
+  embedding_model?: string | null;
   updated_at?: string | null;
 }
 
@@ -82,6 +85,21 @@ export interface Verdict {
   created_at?: string | null;
 }
 
+export interface EntryTechnical {
+  languages: string[];
+  platforms: string[];
+  interfaces: string[];
+}
+
+export interface EntryProfileMeta {
+  profile_type?: string | null;
+  deployment_model?: string | null;
+  data_persistence?: string | null;
+  extensibility: string[];
+  genre: string[];
+  engine?: string | null;
+}
+
 export interface EntryDetail {
   leaf_index: number;
   project_name: string;
@@ -89,6 +107,7 @@ export interface EntryDetail {
   license?: string | null;
   node_type: NodeType;
   domain_profile: string;
+  taxonomy_domain?: string | null;
   homepage_url?: string | null;
   repository_url?: string | null;
   canonical_urls: string[];
@@ -101,6 +120,9 @@ export interface EntryDetail {
   taxonomy: string[];
   cpc_codes: string[];
   tags: string[];
+  candidate_tags: string[];
+  technical: EntryTechnical;
+  profile_meta: EntryProfileMeta;
   artifact_proof: ArtifactProof;
   public_key?: string | null;
   checkpoint_origin?: string | null;

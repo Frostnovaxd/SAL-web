@@ -63,6 +63,12 @@ async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   return (await response.json()) as T;
 }
 
+function asObject(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
 function asNumber(value: unknown, fallback = 0): number {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
   if (typeof value === 'string' && value.trim() !== '') {
@@ -77,33 +83,72 @@ function asStringArray(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
 }
 
-function normalizeEntrySummary(raw: Record<string, unknown>): EntrySummary {
+function hasAnyVerifiedUrl(rawChecks: unknown): boolean {
+  if (!Array.isArray(rawChecks)) return false;
+  return rawChecks.some((item) => {
+    if (typeof item === 'string') return true;
+    const obj = asObject(item);
+    return Boolean(obj?.is_verified ?? obj?.verified ?? obj?.status === 'verified');
+  });
+}
+
+export function normalizeEntrySummary(raw: Record<string, unknown>): EntrySummary {
+  const project = asObject(raw.project);
+  const claims = asObject(raw.claims);
+  const verdictObj = asObject(raw.verdict);
+  const taxonomyObj = asObject(raw.taxonomy);
+
   const verifiedBool =
     typeof raw.verified === 'boolean'
       ? raw.verified
       : typeof raw.has_verified_url === 'boolean'
         ? raw.has_verified_url
-        : asNumber(raw.verified_url_count, 0) > 0;
+        : raw.verified_urls !== undefined
+          ? hasAnyVerifiedUrl(raw.verified_urls)
+          : asNumber(raw.verified_url_count, 0) > 0;
 
   const similarity =
     typeof raw.similarity_score === 'number'
       ? raw.similarity_score
-      : typeof raw.score === 'number'
-        ? raw.score
-        : typeof raw.similarity === 'number'
-          ? raw.similarity
+      : typeof raw.similarity === 'number'
+        ? raw.similarity
+        : typeof raw.score === 'number'
+          ? raw.score
           : null;
 
-  const verdictObj =
-    raw.verdict && typeof raw.verdict === 'object'
-      ? (raw.verdict as Record<string, unknown>)
-      : null;
+  const projectName =
+    typeof project?.name === 'string' && project.name.trim()
+      ? project.name
+      : typeof raw.project_name === 'string' && raw.project_name.trim()
+        ? raw.project_name
+        : typeof raw.name === 'string' && raw.name.trim()
+          ? raw.name
+          : `Leaf #${raw.leaf_index ?? '?'}`;
+
+  const domainProfile =
+    typeof raw.domain_profile === 'string'
+      ? raw.domain_profile
+      : typeof asObject(raw.domain_profile)?.profile_type === 'string'
+        ? String(asObject(raw.domain_profile)?.profile_type)
+        : typeof raw.domain === 'string'
+          ? raw.domain
+          : 'general_software';
 
   return {
     leaf_index: asNumber(raw.leaf_index, 0),
-    project_name: String(raw.project_name ?? raw.name ?? `Leaf #${raw.leaf_index ?? '?'}`),
-    version: typeof raw.version === 'string' ? raw.version : null,
-    license: typeof raw.license === 'string' ? raw.license : null,
+    project_name: projectName,
+    version:
+      typeof project?.version === 'string'
+        ? project.version
+        : typeof raw.version === 'string'
+          ? raw.version
+          : null,
+    license:
+      typeof project?.license === 'string'
+        ? project.license
+        : typeof raw.license === 'string'
+          ? raw.license
+          : null,
     node_type: String(raw.node_type ?? 'leaf'),
     relationship:
       typeof raw.relationship === 'string'
@@ -111,7 +156,7 @@ function normalizeEntrySummary(raw: Record<string, unknown>): EntrySummary {
         : typeof verdictObj?.relationship === 'string'
           ? verdictObj.relationship
           : null,
-    domain_profile: String(raw.domain_profile ?? raw.domain ?? 'general'),
+    domain_profile: domainProfile,
     verified: verifiedBool,
     verified_url_count:
       raw.verified_url_count !== undefined ? asNumber(raw.verified_url_count, 0) : undefined,
@@ -121,20 +166,24 @@ function normalizeEntrySummary(raw: Record<string, unknown>): EntrySummary {
         ? asNumber(raw.parent_leaf_index, 0)
         : null,
     similarity_score: similarity,
-    problem_statement: typeof raw.problem_statement === 'string' ? raw.problem_statement : null,
-    submitted_at: typeof raw.submitted_at === 'string' ? raw.submitted_at : null,
-    tags: asStringArray(raw.tags),
+    problem_statement:
+      typeof claims?.problem_statement === 'string'
+        ? claims.problem_statement
+        : typeof raw.problem_statement === 'string'
+          ? raw.problem_statement
+          : null,
+    submitted_at:
+      typeof raw.submitted_at === 'string'
+        ? raw.submitted_at
+        : typeof raw.ingested_at === 'string'
+          ? raw.ingested_at
+          : null,
+    tags: asStringArray(taxonomyObj?.tags ?? raw.tags),
   };
 }
 
 function normalizeVerdict(raw: Record<string, unknown>): Verdict | null {
-  const source =
-    raw.verdict && typeof raw.verdict === 'object'
-      ? (raw.verdict as Record<string, unknown>)
-      : raw.relationship
-        ? raw
-        : null;
-
+  const source = asObject(raw.verdict) ?? (raw.relationship ? raw : null);
   if (!source || typeof source.relationship !== 'string') {
     return null;
   }
@@ -160,41 +209,63 @@ function normalizeVerdict(raw: Record<string, unknown>): Verdict | null {
   };
 }
 
-function buildLinkVerifications(raw: Record<string, unknown>): LinkVerification[] {
-  const statusMap = new Map<string, { verified: boolean; last_checked_at?: string | null; status_code?: number | null }>();
+function buildLinkVerifications(
+  raw: Record<string, unknown>,
+  project: Record<string, unknown> | null,
+): { links: LinkVerification[]; latestCheckedAt: string | null } {
+  const statusMap = new Map<
+    string,
+    { verified: boolean; last_checked_at?: string | null; status_code?: number | null }
+  >();
+  let latestCheckedAt: string | null =
+    typeof raw.last_checked_at === 'string' ? raw.last_checked_at : null;
 
   const rawChecks = raw.url_verifications ?? raw.backlinks ?? raw.verified_urls;
   if (Array.isArray(rawChecks)) {
     for (const item of rawChecks) {
       if (typeof item === 'string') {
         statusMap.set(item, { verified: true });
-      } else if (item && typeof item === 'object') {
-        const obj = item as Record<string, unknown>;
-        if (typeof obj.url === 'string') {
+      } else {
+        const obj = asObject(item);
+        if (obj && typeof obj.url === 'string') {
+          const checkedAt =
+            typeof obj.last_checked_at === 'string' ? obj.last_checked_at : null;
+          if (checkedAt && (!latestCheckedAt || checkedAt > latestCheckedAt)) {
+            latestCheckedAt = checkedAt;
+          }
           statusMap.set(obj.url, {
-            verified: Boolean(obj.verified ?? obj.is_verified ?? obj.status === 'verified'),
-            last_checked_at: typeof obj.last_checked_at === 'string' ? obj.last_checked_at : null,
+            verified: Boolean(obj.is_verified ?? obj.verified ?? obj.status === 'verified'),
+            last_checked_at: checkedAt,
             status_code: typeof obj.status_code === 'number' ? obj.status_code : null,
           });
         }
       }
     }
-  } else if (rawChecks && typeof rawChecks === 'object') {
-    for (const [url, val] of Object.entries(rawChecks as Record<string, unknown>)) {
-      if (typeof val === 'boolean') {
-        statusMap.set(url, { verified: val });
-      } else if (val && typeof val === 'object') {
-        const obj = val as Record<string, unknown>;
-        statusMap.set(url, {
-          verified: Boolean(obj.verified ?? obj.is_verified),
-          last_checked_at: typeof obj.last_checked_at === 'string' ? obj.last_checked_at : null,
-          status_code: typeof obj.status_code === 'number' ? obj.status_code : null,
-        });
+  } else {
+    const checksObj = asObject(rawChecks);
+    if (checksObj) {
+      for (const [url, val] of Object.entries(checksObj)) {
+        if (typeof val === 'boolean') {
+          statusMap.set(url, { verified: val });
+        } else {
+          const obj = asObject(val);
+          if (obj) {
+            const checkedAt =
+              typeof obj.last_checked_at === 'string' ? obj.last_checked_at : null;
+            if (checkedAt && (!latestCheckedAt || checkedAt > latestCheckedAt)) {
+              latestCheckedAt = checkedAt;
+            }
+            statusMap.set(url, {
+              verified: Boolean(obj.is_verified ?? obj.verified),
+              last_checked_at: checkedAt,
+              status_code: typeof obj.status_code === 'number' ? obj.status_code : null,
+            });
+          }
+        }
       }
     }
   }
 
-  const defaultLastChecked = typeof raw.last_checked_at === 'string' ? raw.last_checked_at : null;
   const links: LinkVerification[] = [];
   const seen = new Set<string>();
 
@@ -211,14 +282,14 @@ function buildLinkVerifications(raw: Record<string, unknown>): LinkVerification[
           : typeof explicitVerified === 'boolean'
             ? explicitVerified
             : false,
-      last_checked_at: matched?.last_checked_at ?? defaultLastChecked,
+      last_checked_at: matched?.last_checked_at ?? latestCheckedAt,
       status_code: matched?.status_code ?? null,
     });
   };
 
-  pushLink(raw.homepage_url, 'Homepage', raw.homepage_verified);
-  pushLink(raw.repository_url, 'Repository', raw.repository_verified);
-  for (const canonical of asStringArray(raw.canonical_urls)) {
+  pushLink(project?.homepage_url ?? raw.homepage_url, 'Homepage', raw.homepage_verified);
+  pushLink(project?.repository_url ?? raw.repository_url, 'Repository', raw.repository_verified);
+  for (const canonical of asStringArray(project?.canonical_urls ?? raw.canonical_urls)) {
     pushLink(canonical, 'Canonical URL');
   }
 
@@ -227,58 +298,162 @@ function buildLinkVerifications(raw: Record<string, unknown>): LinkVerification[
       seen.add(url);
       links.push({
         url,
-        label: 'Verified Link',
+        label: 'Project Link',
         verified: info.verified,
-        last_checked_at: info.last_checked_at ?? defaultLastChecked,
+        last_checked_at: info.last_checked_at ?? latestCheckedAt,
         status_code: info.status_code ?? null,
       });
     }
   }
 
-  return links;
+  return { links, latestCheckedAt };
 }
 
-function normalizeEntryDetail(raw: Record<string, unknown>): EntryDetail {
+export function normalizeEntryDetail(raw: Record<string, unknown>): EntryDetail {
+  const manifest = asObject(raw.manifest);
+  const project = asObject(manifest?.project) ?? asObject(raw.project);
+  const claims = asObject(manifest?.claims) ?? asObject(raw.claims);
+  const signer = asObject(manifest?.signer) ?? asObject(raw.signer);
+  const taxonomyObj = asObject(manifest?.taxonomy) ?? asObject(raw.taxonomy);
+  const technicalObj = asObject(manifest?.technical) ?? asObject(raw.technical);
+  const profileObj = asObject(manifest?.domain_profile) ?? asObject(raw.domain_profile);
+
+  const projectName =
+    typeof project?.name === 'string' && project.name.trim()
+      ? project.name
+      : typeof raw.project_name === 'string' && raw.project_name.trim()
+        ? raw.project_name
+        : typeof raw.name === 'string' && raw.name.trim()
+          ? raw.name
+          : `Leaf #${raw.leaf_index ?? '?'}`;
+
+  const domainProfile =
+    typeof raw.domain_profile === 'string'
+      ? raw.domain_profile
+      : typeof profileObj?.profile_type === 'string'
+        ? profileObj.profile_type
+        : typeof raw.domain === 'string'
+          ? raw.domain
+          : 'general_software';
+
+  const taxonomyDomain =
+    typeof taxonomyObj?.domain === 'string' ? taxonomyObj.domain : null;
+
+  const taxonomyList = taxonomyDomain
+    ? [taxonomyDomain]
+    : asStringArray(raw.taxonomy);
+
+  const cpcCodes: string[] = [];
+  if (typeof taxonomyObj?.cpc_code === 'string' && taxonomyObj.cpc_code.trim()) {
+    cpcCodes.push(taxonomyObj.cpc_code);
+  }
+  for (const code of asStringArray(raw.cpc_codes ?? raw.cpc)) {
+    if (!cpcCodes.includes(code)) cpcCodes.push(code);
+  }
+
+  const { links, latestCheckedAt } = buildLinkVerifications(raw, project);
+
   return {
     leaf_index: asNumber(raw.leaf_index, 0),
-    project_name: String(raw.project_name ?? raw.name ?? `Leaf #${raw.leaf_index ?? '?'}`),
-    version: typeof raw.version === 'string' ? raw.version : null,
-    license: typeof raw.license === 'string' ? raw.license : null,
+    project_name: projectName,
+    version:
+      typeof project?.version === 'string'
+        ? project.version
+        : typeof raw.version === 'string'
+          ? raw.version
+          : null,
+    license:
+      typeof project?.license === 'string'
+        ? project.license
+        : typeof raw.license === 'string'
+          ? raw.license
+          : null,
     node_type: String(raw.node_type ?? 'leaf'),
-    domain_profile: String(raw.domain_profile ?? raw.domain ?? 'general'),
-    homepage_url: typeof raw.homepage_url === 'string' ? raw.homepage_url : null,
-    repository_url: typeof raw.repository_url === 'string' ? raw.repository_url : null,
-    canonical_urls: asStringArray(raw.canonical_urls),
-    link_verifications: buildLinkVerifications(raw),
-    last_checked_at: typeof raw.last_checked_at === 'string' ? raw.last_checked_at : null,
+    domain_profile: domainProfile,
+    taxonomy_domain: taxonomyDomain,
+    homepage_url:
+      typeof project?.homepage_url === 'string'
+        ? project.homepage_url
+        : typeof raw.homepage_url === 'string'
+          ? raw.homepage_url
+          : null,
+    repository_url:
+      typeof project?.repository_url === 'string'
+        ? project.repository_url
+        : typeof raw.repository_url === 'string'
+          ? raw.repository_url
+          : null,
+    canonical_urls: asStringArray(project?.canonical_urls ?? raw.canonical_urls),
+    link_verifications: links,
+    last_checked_at: latestCheckedAt,
     metadata_update_leaf_index:
       raw.metadata_update_leaf_index !== undefined && raw.metadata_update_leaf_index !== null
         ? asNumber(raw.metadata_update_leaf_index, 0)
         : null,
-    problem_statement: String(raw.problem_statement ?? ''),
-    target_user: typeof raw.target_user === 'string' ? raw.target_user : null,
-    functional_claims: asStringArray(raw.functional_claims),
-    taxonomy: asStringArray(raw.taxonomy),
-    cpc_codes: asStringArray(raw.cpc_codes ?? raw.cpc),
-    tags: asStringArray(raw.tags),
-    artifact_proof: (raw.artifact_proof as EntryDetail['artifact_proof']) ?? null,
-    public_key:
-      typeof raw.public_key === 'string'
-        ? raw.public_key
-        : typeof raw.signer_public_key === 'string'
-          ? raw.signer_public_key
+    problem_statement: String(claims?.problem_statement ?? raw.problem_statement ?? ''),
+    target_user:
+      typeof claims?.target_user === 'string'
+        ? claims.target_user
+        : typeof raw.target_user === 'string'
+          ? raw.target_user
           : null,
+    functional_claims: asStringArray(claims?.functional_claims ?? raw.functional_claims),
+    taxonomy: taxonomyList,
+    cpc_codes: cpcCodes,
+    tags: asStringArray(taxonomyObj?.tags ?? raw.tags),
+    candidate_tags: asStringArray(taxonomyObj?.candidate_tags ?? raw.candidate_tags),
+    technical: {
+      languages: asStringArray(technicalObj?.languages),
+      platforms: asStringArray(technicalObj?.platforms),
+      interfaces: asStringArray(technicalObj?.interfaces),
+    },
+    profile_meta: {
+      profile_type: typeof profileObj?.profile_type === 'string' ? profileObj.profile_type : null,
+      deployment_model:
+        typeof profileObj?.deployment_model === 'string' ? profileObj.deployment_model : null,
+      data_persistence:
+        typeof profileObj?.data_persistence === 'string' ? profileObj.data_persistence : null,
+      extensibility: asStringArray(profileObj?.extensibility),
+      genre: asStringArray(profileObj?.genre),
+      engine: typeof profileObj?.engine === 'string' ? profileObj.engine : null,
+    },
+    artifact_proof:
+      ((technicalObj?.artifact_proof ?? raw.artifact_proof) as EntryDetail['artifact_proof']) ??
+      null,
+    public_key:
+      typeof signer?.public_key === 'string'
+        ? signer.public_key
+        : typeof raw.public_key === 'string'
+          ? raw.public_key
+          : typeof raw.signer_public_key === 'string'
+            ? raw.signer_public_key
+            : null,
     checkpoint_origin: typeof raw.checkpoint_origin === 'string' ? raw.checkpoint_origin : null,
-    submitted_at: typeof raw.submitted_at === 'string' ? raw.submitted_at : null,
+    submitted_at:
+      typeof raw.submitted_at === 'string'
+        ? raw.submitted_at
+        : typeof raw.ingested_at === 'string'
+          ? raw.ingested_at
+          : null,
     verdict: normalizeVerdict(raw),
     children_count: asNumber(raw.children_count, 0),
   };
 }
 
 function normalizeLineageNode(raw: Record<string, unknown>): LineageNode {
+  const project = asObject(raw.project);
+  const projectName =
+    typeof project?.name === 'string' && project.name.trim()
+      ? project.name
+      : typeof raw.project_name === 'string' && raw.project_name.trim()
+        ? raw.project_name
+        : typeof raw.name === 'string' && raw.name.trim()
+          ? raw.name
+          : `Leaf #${raw.leaf_index ?? '?'}`;
+
   return {
     leaf_index: asNumber(raw.leaf_index, 0),
-    project_name: String(raw.project_name ?? raw.name ?? `Leaf #${raw.leaf_index ?? '?'}`),
+    project_name: projectName,
     node_type: String(raw.node_type ?? 'leaf'),
     relationship: typeof raw.relationship === 'string' ? raw.relationship : null,
     domain_profile: typeof raw.domain_profile === 'string' ? raw.domain_profile : null,
@@ -294,9 +469,15 @@ export async function fetchStats(signal?: AbortSignal): Promise<StatsResponse> {
     roots: asNumber(raw.roots ?? raw.root_count, 0),
     branches: asNumber(raw.branches ?? raw.branch_count, 0),
     leaves: asNumber(raw.leaves ?? raw.leaf_count, 0),
-    verified_backlinks: asNumber(raw.verified_backlinks ?? raw.verified_count, 0),
+    verified_backlinks: asNumber(
+      raw.verified_projects ?? raw.verified_backlinks ?? raw.verified_count,
+      0,
+    ),
+    pending_verdicts:
+      raw.pending_verdicts !== undefined ? asNumber(raw.pending_verdicts, 0) : undefined,
     last_indexed_leaf: asNumber(raw.last_indexed_leaf, -1),
     log_tree_size: asNumber(raw.log_tree_size ?? raw.tree_size, 0),
+    embedding_model: typeof raw.embedding_model === 'string' ? raw.embedding_model : null,
     updated_at: typeof raw.updated_at === 'string' ? raw.updated_at : null,
   };
 }

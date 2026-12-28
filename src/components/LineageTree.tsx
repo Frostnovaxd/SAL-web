@@ -34,7 +34,7 @@ export function LineageTree({ lineage, fallbackCurrent, error }: LineageTreeProp
                   <span className={`${styles.leafNum} mono`}>#{node.leaf_index}</span>
                   <span className={styles.nodeName}>{node.project_name}</span>
                   <NodeTypeBadge nodeType={node.node_type} />
-                  <RelationshipPill relationship={node.relationship} />
+                  <RelationshipPill relationship={node.relationship} nodeType={node.node_type} />
                 </Link>
                 <div className={styles.connectorDown} aria-hidden="true">
                   {index < ancestors.length - 1 ? '↓' : '↓'}
@@ -51,7 +51,7 @@ export function LineageTree({ lineage, fallbackCurrent, error }: LineageTreeProp
           <span className={`${styles.leafNum} mono`}>#{current.leaf_index}</span>
           <span className={styles.nodeName}>{current.project_name}</span>
           <NodeTypeBadge nodeType={current.node_type} />
-          <RelationshipPill relationship={current.relationship} />
+          <RelationshipPill relationship={current.relationship} nodeType={current.node_type} />
         </div>
       </div>
 
@@ -67,7 +67,7 @@ export function LineageTree({ lineage, fallbackCurrent, error }: LineageTreeProp
                   <span className={`${styles.leafNum} mono`}>#{child.leaf_index}</span>
                   <span className={styles.nodeName}>{child.project_name}</span>
                   <NodeTypeBadge nodeType={child.node_type} />
-                  <RelationshipPill relationship={child.relationship} />
+                  <RelationshipPill relationship={child.relationship} nodeType={child.node_type} />
                   {typeof child.children_count === 'number' && child.children_count > 0 && (
                     <span className={`${styles.subCount} mono`}>+{child.children_count}</span>
                   )}

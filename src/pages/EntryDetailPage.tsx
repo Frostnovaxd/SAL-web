@@ -5,7 +5,12 @@ import { BadgeEmbedBox } from '../components/BadgeEmbedBox';
 import { CopyButton } from '../components/CopyButton';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { LineageTree } from '../components/LineageTree';
-import { NodeTypeBadge, RelationshipPill, VerifiedBadge } from '../components/Pills';
+import {
+  BacklinkBadge,
+  IndexedBadge,
+  NodeTypeBadge,
+  RelationshipPill,
+} from '../components/Pills';
 import { salConfig } from '../config';
 import type { ArtifactProof, EntryDetail, LineageResponse } from '../types/sal';
 import {
@@ -163,11 +168,16 @@ export function EntryDetailPage() {
       <header className={styles.headerCard}>
         <div className={styles.headerTop}>
           <div className={styles.titleBlock}>
-            <h1 className={styles.title}>{entry.project_name}</h1>
+            <h1 className={styles.title}>
+              <span className="mono">#{entry.leaf_index}</span> — {entry.project_name}
+            </h1>
             <div className={styles.headerBadges}>
-              <span className={`${styles.leafBadge} mono`}>Leaf #{entry.leaf_index}</span>
               <NodeTypeBadge nodeType={entry.node_type} />
-              <RelationshipPill relationship={entry.verdict?.relationship} />
+              <IndexedBadge indexed={Boolean(entry.verdict?.relationship)} />
+              <RelationshipPill
+                relationship={entry.verdict?.relationship}
+                nodeType={entry.node_type}
+              />
               <span className={`${styles.metaChip} mono`}>{entry.domain_profile}</span>
               {entry.version && <span className={`${styles.metaChip} mono`}>v{entry.version}</span>}
               {entry.license && <span className={`${styles.metaChip} mono`}>{entry.license}</span>}
@@ -225,7 +235,10 @@ export function EntryDetailPage() {
                     </a>
                   </div>
                   <div className={styles.linkRight}>
-                    <VerifiedBadge verified={item.verified} />
+                    <BacklinkBadge
+                      backlinked={item.verified}
+                      label={item.verified ? 'backlinked' : 'no backlink'}
+                    />
                     {item.last_checked_at && item.last_checked_at !== entry.last_checked_at && (
                       <span className={`${styles.itemChecked} mono`}>
                         {formatTimestamp(item.last_checked_at)}

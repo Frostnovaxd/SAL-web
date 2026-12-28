@@ -37,6 +37,18 @@ export function Layout({ config = salConfig }: LayoutProps) {
               Explorer
             </NavLink>
             <NavLink
+              to="/graph"
+              className={({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`}
+            >
+              Graph
+            </NavLink>
+            <NavLink
+              to="/folksonomy"
+              className={({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`}
+            >
+              Folksonomy
+            </NavLink>
+            <NavLink
               to="/connect"
               className={({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`}
             >
