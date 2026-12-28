@@ -40,7 +40,7 @@ describe('SAL-api payload normalization', () => {
       manifest: {
         project: {
           name: 'SAL (Software Authenticity Ledger)',
-          license: 'AGPL-3.0-or-later',
+          license: 'Apache-2.0',
           version: '0.1.0',
           homepage_url: 'https://github.com/Frostnovaxd/SAL-spec',
         },

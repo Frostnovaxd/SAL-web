@@ -2,7 +2,7 @@
 
 Open-source, read-only web explorer, provenance lineage portal, and SVG badge previewer for the **Software Authenticity Ledger (SAL)**.
 
-> **Scope & Licensing:** `SAL-web` is licensed under the **Apache License 2.0** (see [LICENSE](./LICENSE)). It is strictly the public read-only explorer frontend, separate from the AGPL-3.0 core servers (`SAL-log`, `SAL-indexer`, `SAL-mcp`) and any optional third-party or private submission gateways. `SAL-web` never implements OAuth flows, login sessions, user accounts, or backend routes, and never requests, stores, or transmits private keys or bearer tokens.
+> **Scope & Licensing:** All public SAL repositories (`SAL-spec`, `SAL-log`, `SAL-indexer`, `SAL-cli`, `SAL-mcp`, `SAL-web`) are licensed under the **Apache License 2.0** (see [LICENSE](./LICENSE)). `SAL-web` is strictly the public read-only explorer frontend, separate from any optional third-party or private submission gateways. It never implements OAuth flows, login sessions, user accounts, or backend routes, and never requests, stores, or transmits private keys or bearer tokens.
 
 ## Features
 
