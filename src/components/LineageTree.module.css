@@ -1,0 +1,123 @@
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.sectionLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.ancestorChain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.chainItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.connectorDown {
+  margin-left: 1.15rem;
+  padding: 0.1rem 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.nodeCard {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  text-decoration: none;
+  max-width: 100%;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+a.nodeCard:hover {
+  border-color: var(--accent);
+  background: var(--bg-surface-subtle);
+  text-decoration: none;
+}
+
+.currentNode {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.leafNum {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.nodeName {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.childrenList {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  border-left: 2px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.childItem {
+  position: relative;
+}
+
+.childItem::before {
+  content: '';
+  position: absolute;
+  left: -1.25rem;
+  top: 50%;
+  width: 1rem;
+  height: 2px;
+  background: var(--border-default);
+}
+
+.subCount {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.emptyChildren {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.notice {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-subtle);
+}

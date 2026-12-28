@@ -1,0 +1,10 @@
+{
+  "schema_version": "1",
+  "origin": "arflabs.dev/sal/v1",
+  "site_url": "https://sal.arflabs.dev",
+  "api_url": "https://sal-api.arflabs.dev",
+  "log_url": "https://sal-log.arflabs.dev",
+  "mcp_url": "https://sal-mcp.arflabs.dev/mcp",
+  "log_vkey": "<replace-with-sal-log-public-key>",
+  "gateway_url": null
+}

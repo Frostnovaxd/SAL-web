@@ -1,0 +1,166 @@
+:root {
+  color-scheme: light dark;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Light theme defaults */
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #f1f5f9;
+  --bg-surface-hover: #e2e8f0;
+  --bg-code: #0f172a;
+  --text-code: #e2e8f0;
+
+  --border-subtle: #e2e8f0;
+  --border-default: #cbd5e1;
+  --border-strong: #94a3b8;
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  --accent: #0369a1;
+  --accent-hover: #075985;
+  --accent-soft: #e0f2fe;
+  --accent-border: #7dd3fc;
+
+  --status-ok-bg: #dcfce7;
+  --status-ok-text: #166534;
+  --status-ok-border: #86efac;
+
+  --status-warn-bg: #fef3c7;
+  --status-warn-text: #92400e;
+  --status-warn-border: #fcd34d;
+
+  --status-err-bg: #fee2e2;
+  --status-err-text: #991b1b;
+  --status-err-border: #fca5a5;
+
+  --status-info-bg: #e0f2fe;
+  --status-info-text: #075985;
+  --status-info-border: #7dd3fc;
+
+  --status-purple-bg: #f3e8ff;
+  --status-purple-text: #6b21a8;
+  --status-purple-border: #d8b4fe;
+
+  --status-neutral-bg: #f1f5f9;
+  --status-neutral-text: #475569;
+  --status-neutral-border: #cbd5e1;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+
+  --max-width: 1180px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg-canvas: #090e1a;
+    --bg-surface: #111827;
+    --bg-surface-subtle: #182234;
+    --bg-surface-hover: #1f2d45;
+    --bg-code: #060a12;
+    --text-code: #e2e8f0;
+
+    --border-subtle: #1e293b;
+    --border-default: #334155;
+    --border-strong: #475569;
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+
+    --accent: #38bdf8;
+    --accent-hover: #7dd3fc;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --accent-border: rgba(56, 189, 248, 0.38);
+
+    --status-ok-bg: rgba(34, 197, 94, 0.14);
+    --status-ok-text: #86efac;
+    --status-ok-border: rgba(34, 197, 94, 0.35);
+
+    --status-warn-bg: rgba(245, 158, 11, 0.14);
+    --status-warn-text: #fcd34d;
+    --status-warn-border: rgba(245, 158, 11, 0.35);
+
+    --status-err-bg: rgba(239, 68, 68, 0.15);
+    --status-err-text: #fca5a5;
+    --status-err-border: rgba(239, 68, 68, 0.38);
+
+    --status-info-bg: rgba(56, 189, 248, 0.14);
+    --status-info-text: #7dd3fc;
+    --status-info-border: rgba(56, 189, 248, 0.35);
+
+    --status-purple-bg: rgba(168, 85, 247, 0.15);
+    --status-purple-text: #d8b4fe;
+    --status-purple-border: rgba(168, 85, 247, 0.35);
+
+    --status-neutral-bg: #1e293b;
+    --status-neutral-text: #cbd5e1;
+    --status-neutral-border: #334155;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-canvas: #090e1a;
+  --bg-surface: #111827;
+  --bg-surface-subtle: #182234;
+  --bg-surface-hover: #1f2d45;
+  --bg-code: #060a12;
+  --text-code: #e2e8f0;
+
+  --border-subtle: #1e293b;
+  --border-default: #334155;
+  --border-strong: #475569;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-border: rgba(56, 189, 248, 0.38);
+
+  --status-ok-bg: rgba(34, 197, 94, 0.14);
+  --status-ok-text: #86efac;
+  --status-ok-border: rgba(34, 197, 94, 0.35);
+
+  --status-warn-bg: rgba(245, 158, 11, 0.14);
+  --status-warn-text: #fcd34d;
+  --status-warn-border: rgba(245, 158, 11, 0.35);
+
+  --status-err-bg: rgba(239, 68, 68, 0.15);
+  --status-err-text: #fca5a5;
+  --status-err-border: rgba(239, 68, 68, 0.38);
+
+  --status-info-bg: rgba(56, 189, 248, 0.14);
+  --status-info-text: #7dd3fc;
+  --status-info-border: rgba(56, 189, 248, 0.35);
+
+  --status-purple-bg: rgba(168, 85, 247, 0.15);
+  --status-purple-text: #d8b4fe;
+  --status-purple-border: rgba(168, 85, 247, 0.35);
+
+  --status-neutral-bg: #1e293b;
+  --status-neutral-text: #cbd5e1;
+  --status-neutral-border: #334155;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}

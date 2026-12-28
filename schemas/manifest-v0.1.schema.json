@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sal.arflabs.dev/schemas/manifest-v0.1.schema.json",
+  "title": "SAL Software Art Manifest v0.1",
+  "description": "Structural schema for a SAL v0.1 software art manifest submitted to SAL-log.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_name",
+    "domain_profile",
+    "problem_statement",
+    "target_user",
+    "functional_claims"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "0.1"
+    },
+    "project_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "license": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "domain_profile": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "problem_statement": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 4000
+    },
+    "target_user": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 1000
+    },
+    "functional_claims": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "string",
+        "minLength": 5,
+        "maxLength": 1000
+      }
+    },
+    "homepage_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "repository_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "canonical_urls": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      }
+    },
+    "cpc_codes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      }
+    },
+    "taxonomy": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "artifact_proof": {
+      "type": "object",
+      "properties": {
+        "algorithm": { "type": "string" },
+        "digest": { "type": "string" },
+        "commit": { "type": "string" },
+        "tag": { "type": "string" }
+      }
+    }
+  }
+}
