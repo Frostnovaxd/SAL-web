@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "origin": "arflabs.dev/sal/v1",
+  "origin": "sal.arflabs.dev/log/v1",
   "site_url": "https://sal.arflabs.dev",
   "api_url": "https://sal-api.arflabs.dev",
   "log_url": "https://sal-log.arflabs.dev",
