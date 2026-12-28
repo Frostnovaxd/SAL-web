@@ -28,6 +28,30 @@ export class SalApiError extends Error {
   }
 }
 
+function extractErrorMessage(body: unknown): string {
+  if (!body || typeof body !== 'object') return '';
+  const obj = body as { error?: unknown; detail?: unknown; message?: unknown };
+  if (typeof obj.error === 'string' && obj.error) return obj.error;
+  if (typeof obj.message === 'string' && obj.message) return obj.message;
+  if (typeof obj.detail === 'string' && obj.detail) return obj.detail;
+  if (Array.isArray(obj.detail)) {
+    const parts = obj.detail
+      .map((item) => {
+        if (typeof item === 'string') return item;
+        if (item && typeof item === 'object') {
+          const rec = item as { loc?: unknown[]; msg?: unknown };
+          const loc = Array.isArray(rec.loc) ? rec.loc.join('.') : '';
+          const msg = typeof rec.msg === 'string' ? rec.msg : JSON.stringify(item);
+          return loc ? `${loc}: ${msg}` : msg;
+        }
+        return String(item);
+      })
+      .filter(Boolean);
+    return parts.join('; ');
+  }
+  return '';
+}
+
 async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   let response: Response;
   try {
@@ -49,8 +73,8 @@ async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   if (!response.ok) {
     let detail = '';
     try {
-      const body = (await response.json()) as { error?: string; detail?: string; message?: string };
-      detail = body.error || body.detail || body.message || '';
+      const body = (await response.json()) as unknown;
+      detail = extractErrorMessage(body);
     } catch {
       // Ignore non-JSON error body.
     }
@@ -495,13 +519,16 @@ export async function fetchEntries(
   params: BrowseEntriesParams,
   signal?: AbortSignal,
 ): Promise<EntriesResponse> {
+  const safeLimit = Math.min(100, Math.max(1, params.limit ?? 20));
+  const safeOffset = Math.max(0, params.offset ?? 0);
+
   const query = new URLSearchParams();
   if (params.sort) query.set('sort', params.sort);
   if (params.domain) query.set('domain', params.domain);
   if (params.node_type) query.set('node_type', params.node_type);
   if (params.verified) query.set('verified', params.verified);
-  query.set('limit', String(params.limit ?? 20));
-  query.set('offset', String(params.offset ?? 0));
+  query.set('limit', String(safeLimit));
+  query.set('offset', String(safeOffset));
 
   const raw = await fetchJson<Record<string, unknown>>(
     `${salConfig.apiUrl}/v1/entries?${query.toString()}`,
@@ -516,9 +543,32 @@ export async function fetchEntries(
   return {
     entries: list.map((item) => normalizeEntrySummary(item as Record<string, unknown>)),
     total: asNumber(raw.total, list.length),
-    limit: asNumber(raw.limit, params.limit ?? 20),
-    offset: asNumber(raw.offset, params.offset ?? 0),
+    limit: asNumber(raw.limit, safeLimit),
+    offset: asNumber(raw.offset, safeOffset),
   };
+}
+
+export async function fetchAllEntries(
+  signal?: AbortSignal,
+  maxEntries = 500,
+): Promise<EntrySummary[]> {
+  const pageSize = 100;
+  const collected: EntrySummary[] = [];
+  let offset = 0;
+
+  while (collected.length < maxEntries) {
+    const page = await fetchEntries(
+      { limit: Math.min(pageSize, maxEntries - collected.length), offset, sort: 'oldest' },
+      signal,
+    );
+    collected.push(...page.entries);
+    if (page.entries.length < pageSize || collected.length >= page.total) {
+      break;
+    }
+    offset += page.entries.length;
+  }
+
+  return collected;
 }
 
 export interface SearchEntriesParams {

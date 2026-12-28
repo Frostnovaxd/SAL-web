@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { fetchEntries, SalApiError } from '../api/salClient';
+import { fetchAllEntries, SalApiError } from '../api/salClient';
 import { ErrorBanner } from '../components/ErrorBanner';
 import {
   BacklinkBadge,
@@ -185,11 +185,11 @@ export function GraphPage() {
     setLoading(true);
     setError(null);
 
-    fetchEntries({ limit: 200, offset: 0, sort: 'oldest' }, controller.signal)
-      .then((res) => {
-        setEntries(res.entries);
-        if (res.entries.length > 0) {
-          setSelectedId((prev) => prev ?? res.entries[0].leaf_index);
+    fetchAllEntries(controller.signal)
+      .then((list) => {
+        setEntries(list);
+        if (list.length > 0) {
+          setSelectedId((prev) => prev ?? list[0].leaf_index);
         }
         setLoading(false);
       })
