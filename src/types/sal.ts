@@ -61,6 +61,8 @@ export interface LinkVerification {
 }
 
 export interface ArtifactProofObject {
+  type?: string;
+  hash?: string;
   algorithm?: string;
   digest?: string;
   commit?: string;

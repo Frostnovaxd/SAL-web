@@ -46,7 +46,7 @@ export function ConnectPage({ config = salConfig }: ConnectPageProps) {
     2,
   );
 
-  const cliSubmitSnippet = `# Submit a new immutable software art manifest (signed locally)
+  const cliSubmitSnippet = `# Submit a new immutable SAL manifest (signed locally)
 sal submit \\
   --manifest ./sal-manifest.json \\
   --log-url ${config.logUrl}`;
@@ -219,7 +219,7 @@ sal update \\
           id="draft-manifest-input"
           className={`${styles.textarea} mono`}
           rows={11}
-          placeholder='{\n  "schema_version": "0.1",\n  "project_name": "...",\n  ...\n}'
+          placeholder='{\n  "spec_version": "0.1.2",\n  "event_type": "SUBMISSION",\n  ...\n}'
           value={draftJson}
           onChange={(e) => setDraftJson(e.target.value)}
           spellCheck={false}

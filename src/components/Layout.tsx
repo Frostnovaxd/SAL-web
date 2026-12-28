@@ -22,7 +22,7 @@ export function Layout({ config = salConfig }: LayoutProps) {
                 SAL
               </span>
               <span className={styles.brandText}>
-                <span className={styles.brandTitle}>Software Art Log</span>
+                <span className={styles.brandTitle}>Software Authenticity Ledger</span>
                 <span className={styles.brandOrigin}>{config.origin}</span>
               </span>
             </Link>

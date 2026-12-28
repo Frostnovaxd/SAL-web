@@ -21,8 +21,12 @@ function formatArtifactProof(proof: ArtifactProof): string | null {
   if (!proof) return null;
   if (typeof proof === 'string') return proof;
   const parts: string[] = [];
-  if (proof.algorithm && proof.digest) {
+  if (proof.type && proof.hash) {
+    parts.push(`${proof.type}:${proof.hash}`);
+  } else if (proof.algorithm && proof.digest) {
     parts.push(`${proof.algorithm}:${proof.digest}`);
+  } else if (proof.hash) {
+    parts.push(String(proof.hash));
   } else if (proof.digest) {
     parts.push(String(proof.digest));
   }

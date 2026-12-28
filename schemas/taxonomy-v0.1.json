@@ -1,0 +1,248 @@
+{
+  "taxonomy_version": "0.1",
+  "description": "SAL Seed Taxonomy (v0.1): 10 fixed top-level software domains with Cooperative Patent Classification (CPC) reference codes and curated starter folksonomy tags.",
+  "domains": [
+    {
+      "id": "devtools",
+      "name": "Developer Tools",
+      "description": "Compilers, linters, IDEs, CLIs, build systems, package managers, testing frameworks, and software engineering utilities.",
+      "default_profile": "general_software",
+      "cpc_references": [
+        "G06F8/00",
+        "G06F11/36"
+      ],
+      "starter_tags": [
+        "cli",
+        "compiler",
+        "linter",
+        "formatter",
+        "build-system",
+        "package-manager",
+        "testing-framework",
+        "debugger",
+        "ide-extension",
+        "code-generation",
+        "mcp-server",
+        "git-tool"
+      ]
+    },
+    {
+      "id": "infrastructure",
+      "name": "Infrastructure & Systems",
+      "description": "Databases, networking, container runtimes, orchestration, observability, storage engines, proxies, and distributed systems.",
+      "default_profile": "general_software",
+      "cpc_references": [
+        "G06F9/455",
+        "G06F16/20",
+        "H04L67/00"
+      ],
+      "starter_tags": [
+        "database",
+        "reverse-proxy",
+        "container-runtime",
+        "orchestration",
+        "observability",
+        "message-queue",
+        "distributed-storage",
+        "service-mesh",
+        "dns",
+        "load-balancer",
+        "iac",
+        "edge-compute"
+      ]
+    },
+    {
+      "id": "security_crypto",
+      "name": "Security, Cryptography & Provenance",
+      "description": "Transparency logs, cryptographic libraries, identity & auth systems, vulnerability scanners, supply-chain security, and privacy tools.",
+      "default_profile": "general_software",
+      "cpc_references": [
+        "G06F21/00",
+        "H04L9/00"
+      ],
+      "starter_tags": [
+        "transparency-log",
+        "provenance",
+        "digital-signatures",
+        "supply-chain-security",
+        "oauth-oidc",
+        "secrets-management",
+        "static-analysis",
+        "sandboxing",
+        "zero-knowledge",
+        "merkle-tree",
+        "sbom",
+        "encryption"
+      ]
+    },
+    {
+      "id": "ai_data",
+      "name": "AI, Machine Learning & Data Engineering",
+      "description": "Model inference engines, agent frameworks, vector search, RAG pipelines, ETL workflows, analytics, and training toolkits.",
+      "default_profile": "general_software",
+      "cpc_references": [
+        "G06N3/00",
+        "G06N20/00",
+        "G06F16/30"
+      ],
+      "starter_tags": [
+        "llm-inference",
+        "ai-agent",
+        "vector-search",
+        "embeddings",
+        "rag",
+        "evaluation-harness",
+        "fine-tuning",
+        "etl-pipeline",
+        "data-warehouse",
+        "computer-vision",
+        "speech-audio-ai",
+        "synthetic-data"
+      ]
+    },
+    {
+      "id": "game",
+      "name": "Games & Interactive Entertainment",
+      "description": "Video games, game engines, tabletop/board digital adaptations, interactive fiction, and multiplayer game servers.",
+      "default_profile": "game",
+      "cpc_references": [
+        "A63F13/00"
+      ],
+      "starter_tags": [
+        "roguelike",
+        "auto-shooter",
+        "deckbuilder",
+        "platformer",
+        "metroidvania",
+        "rpg",
+        "strategy",
+        "puzzle",
+        "simulation",
+        "survival-crafting",
+        "multiplayer",
+        "game-engine"
+      ]
+    },
+    {
+      "id": "creative_media",
+      "name": "Creative & Media Tools",
+      "description": "Audio synthesis, DAWs, video editors, 2D/3D graphics, CAD, shader tools, publishing, and generative media applications.",
+      "default_profile": "general_software",
+      "cpc_references": [
+        "G06T11/00",
+        "G10H1/00"
+      ],
+      "starter_tags": [
+        "audio-daw",
+        "synthesizer",
+        "video-editor",
+        "vector-graphics",
+        "pixel-art-editor",
+        "3d-modeling",
+        "cad",
+        "shader-editor",
+        "animation",
+        "typography",
+        "image-processing",
+        "streaming-tool"
+      ]
+    },
+    {
+      "id": "productivity_business",
+      "name": "Productivity & Business Software",
+      "description": "Note-taking, knowledge bases, project management, CRM, accounting, scheduling, document workflows, and team collaboration.",
+      "default_profile": "general_software",
+      "cpc_references": [
+        "G06Q10/00",
+        "G06F40/00"
+      ],
+      "starter_tags": [
+        "knowledge-base",
+        "markdown-editor",
+        "project-management",
+        "issue-tracker",
+        "calendar-scheduling",
+        "crm",
+        "invoicing-accounting",
+        "spreadsheet",
+        "workflow-automation",
+        "team-chat",
+        "time-tracking",
+        "local-first"
+      ]
+    },
+    {
+      "id": "web_consumer",
+      "name": "Web & Consumer Applications",
+      "description": "Social networks, browsers, RSS readers, marketplaces, media players, personal finance apps, and everyday consumer utilities.",
+      "default_profile": "general_software",
+      "cpc_references": [
+        "G06Q30/00",
+        "G06F16/95"
+      ],
+      "starter_tags": [
+        "social-network",
+        "fediverse",
+        "web-browser",
+        "rss-reader",
+        "media-player",
+        "e-commerce",
+        "personal-finance",
+        "habit-tracker",
+        "maps-navigation",
+        "bookmark-manager",
+        "community-forum",
+        "mobile-app"
+      ]
+    },
+    {
+      "id": "embedded_iot",
+      "name": "Embedded, Robotics & IoT",
+      "description": "Firmware, RTOS software, microcontroller libraries, robotics control stacks, home automation, and hardware-interfacing tools.",
+      "default_profile": "general_software",
+      "cpc_references": [
+        "G05B19/00",
+        "B25J9/16"
+      ],
+      "starter_tags": [
+        "firmware",
+        "rtos",
+        "robotics",
+        "home-automation",
+        "mqtt",
+        "sensor-fusion",
+        "fpga",
+        "dsp",
+        "ble-zigbee",
+        "industrial-control",
+        "drone-autopilot",
+        "hardware-driver"
+      ]
+    },
+    {
+      "id": "science_edu",
+      "name": "Science, Research & Education",
+      "description": "Scientific computing, bioinformatics, physics simulation, citation tools, interactive learning platforms, and open-data analysis.",
+      "default_profile": "general_software",
+      "cpc_references": [
+        "G09B5/00",
+        "G16B50/00",
+        "G06F17/10"
+      ],
+      "starter_tags": [
+        "scientific-computing",
+        "simulation",
+        "bioinformatics",
+        "computational-chemistry",
+        "visualization",
+        "latex-publishing",
+        "spaced-repetition",
+        "interactive-tutorial",
+        "lms",
+        "gis-geospatial",
+        "statistics",
+        "open-science"
+      ]
+    }
+  ]
+}
